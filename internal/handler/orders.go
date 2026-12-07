@@ -18,7 +18,7 @@ import (
 // @Param order body order.CreateOrderInput true "Order items"
 // @Success 201 {object} order.Order "Order created"
 // @Failure 400 {object} errorResponse "Invalid JSON or order data"
-// @Failure 500 {object} errorResponse "Internal server error"
+// @Failure 500 {object} errorResponse "Database or internal error"
 // @Router /api/v1/orders [post]
 func (h *Handler) createOrder(w http.ResponseWriter, r *http.Request) {
 	var input order.CreateOrderInput
@@ -38,7 +38,7 @@ func (h *Handler) createOrder(w http.ResponseWriter, r *http.Request) {
 // @Tags orders
 // @Produce json
 // @Success 200 {array} order.Order "List of orders"
-// @Failure 500 {object} errorResponse "Internal server error"
+// @Failure 500 {object} errorResponse "Database or internal error"
 // @Router /api/v1/orders [get]
 func (h *Handler) listOrders(w http.ResponseWriter, r *http.Request) {
 	items, err := h.service.List(r.Context())
@@ -56,7 +56,7 @@ func (h *Handler) listOrders(w http.ResponseWriter, r *http.Request) {
 // @Success 200 {object} order.Order "Order details"
 // @Failure 400 {object} errorResponse "Invalid order ID"
 // @Failure 404 {object} errorResponse "Order not found"
-// @Failure 500 {object} errorResponse "Internal server error"
+// @Failure 500 {object} errorResponse "Database or internal error"
 // @Router /api/v1/orders/{id} [get]
 func (h *Handler) getOrder(w http.ResponseWriter, r *http.Request) {
 	id, ok := readOrderID(w, r)
@@ -82,7 +82,7 @@ func (h *Handler) getOrder(w http.ResponseWriter, r *http.Request) {
 // @Failure 400 {object} errorResponse "Invalid order ID, JSON or status"
 // @Failure 404 {object} errorResponse "Order not found"
 // @Failure 409 {object} errorResponse "Status transition is not allowed"
-// @Failure 500 {object} errorResponse "Internal server error"
+// @Failure 500 {object} errorResponse "Database or internal error"
 // @Router /api/v1/orders/{id}/status [patch]
 func (h *Handler) updateOrderStatus(w http.ResponseWriter, r *http.Request) {
 	id, ok := readOrderID(w, r)
@@ -109,7 +109,7 @@ func (h *Handler) updateOrderStatus(w http.ResponseWriter, r *http.Request) {
 // @Success 200 {array} order.StatusChange "Order status history"
 // @Failure 400 {object} errorResponse "Invalid order ID"
 // @Failure 404 {object} errorResponse "Order not found"
-// @Failure 500 {object} errorResponse "Internal server error"
+// @Failure 500 {object} errorResponse "Database or internal error"
 // @Router /api/v1/orders/{id}/history [get]
 func (h *Handler) orderHistory(w http.ResponseWriter, r *http.Request) {
 	id, ok := readOrderID(w, r)

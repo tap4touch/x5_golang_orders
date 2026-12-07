@@ -4,19 +4,20 @@ REST API на Go для создания заказов и изменения и
 
 ## Запуск
 
-Нужен Go 1.22 или новее. Из корня проекта 
-
 ```bash
-go run ./cmd/api
+cp .env.example .env
+docker compose up -d
 ```
 
-По умолчанию сервер слушает порт `8080`. Другой адрес можно указать в переменной окружения `HTTP_ADDR`.
+Compose запустит PostgreSQL, применит миграции через `golang-migrate` и затем запустит API. 
 
 ```bash
 curl -i http://localhost:8080/health
 ```
 
-Потестировать можно в [Swagger UI](http://localhost:8080/swagger/index.html).
+Запросы можно отправлять через [Swagger UI](http://localhost:8080/swagger/index.html). [pgAdmin](http://localhost:5050) использует логин и пароль из `.env`. Нужно добавить сервер с адресом `postgres`, портом `5432` и реквизитами `POSTGRES_DB`, `POSTGRES_USER` и `POSTGRES_PASSWORD`.
+
+Порты и локальные пароли задаются в `.env`.
 
 ## Маршруты
 
@@ -48,15 +49,38 @@ curl -i http://localhost:8080/health
 - `internal/handler` обрабатывает HTTP-запросы.
 - `internal/service` проверяет заказы, считает стоимость и меняет статусы.
 - `internal/order` содержит модели, ошибки и интерфейс репозитория.
-- `internal/repository/memory` хранит заказы.
+- `internal/repository/postgres` сохраняет заказы в PostgreSQL.
+- `db/migrations` содержит миграции схемы.
 - `docs` содержит спецификацию Swagger.
+
+## Миграции и остановка
+
+`001_orders.up.sql` создаёт таблицы `orders`, `order_items` и `order_status_history`. Парный файл `001_orders.down.sql` удаляет их. `golang-migrate` хранит текущую версию в `schema_migrations`.
+
+Для отката и повторного применения
+
+```bash
+docker compose stop api
+docker compose run --rm migrate down 1
+docker compose run --rm migrate up
+docker compose up -d --wait api
+```
+
+Откат миграции `001` удаляет заказы вместе с таблицами. Повторный `up` создаёт пустую схему.
 
 ## Проверки
 
 ```bash
 go test ./...
 go test ./internal/service -cover
-go test -race ./...
-go vet ./...
-go build ./...
 ```
+
+Интеграционные тесты запускаются с тегом `integration`. При стандартных значениях `.env.example` и запущенном PostgreSQL
+
+```bash
+TEST_DATABASE_URL='postgres://orders@127.0.0.1:5432/orders?sslmode=disable' \
+PGPASSWORD=orders_dev go test -race -tags=integration -coverpkg=./... -coverprofile=coverage.out ./...
+go tool cover -func=coverage.out
+```
+
+Тесты создают и удаляют собственные схемы. Команды выше запускают все группы тестов и выводят общий отчёт по покрытию. Для проверки порога по бизнес-логике используется `go test ./internal/service -cover`.

@@ -1,0 +1,10 @@
+.git
+.env
+.idea
+.vscode
+ignored_folder
+bin
+coverage.out
+coverage.html
+*.exe
+*.test

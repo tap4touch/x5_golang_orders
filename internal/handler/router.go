@@ -34,12 +34,24 @@ func NewRouter(service OrderService, logger *slog.Logger) http.Handler {
 
 	router.Get("/health", h.health)
 	router.Get("/swagger/*", httpSwagger.WrapHandler)
-	router.Route("/api/v1/orders", func(r chi.Router) {
-		r.Post("/", h.createOrder)
-		r.Get("/", h.listOrders)
-		r.Get("/{id}", h.getOrder)
-		r.Patch("/{id}/status", h.updateOrderStatus)
-		r.Get("/{id}/history", h.orderHistory)
+	const ordersPath = "/api/v1/orders"
+	router.Post(ordersPath, h.createOrder)
+	router.Get(ordersPath, h.listOrders)
+	router.Post(ordersPath+"/", h.createOrder)
+	router.Get(ordersPath+"/", h.listOrders)
+	router.Get(ordersPath+"/{id}", h.getOrder)
+	router.Patch(ordersPath+"/{id}/status", h.updateOrderStatus)
+	router.Get(ordersPath+"/{id}/history", h.orderHistory)
+	router.NotFound(func(w http.ResponseWriter, _ *http.Request) {
+		writeError(w, http.StatusNotFound, "NOT_FOUND", "route not found")
+	})
+	router.MethodNotAllowed(func(w http.ResponseWriter, r *http.Request) {
+		for _, method := range []string{http.MethodGet, http.MethodPost, http.MethodPatch} {
+			if router.Match(chi.NewRouteContext(), method, r.URL.EscapedPath()) {
+				w.Header().Add("Allow", method)
+			}
+		}
+		writeError(w, http.StatusMethodNotAllowed, "METHOD_NOT_ALLOWED", "method not allowed")
 	})
 
 	return router
@@ -52,7 +64,6 @@ type healthResponse struct {
 // @Summary Check service health
 // @Produce json
 // @Success 200 {object} healthResponse "Service is available"
-// @Failure 500 {object} errorResponse "Internal server error"
 // @Router /health [get]
 func (h *Handler) health(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, healthResponse{Status: "ok"})

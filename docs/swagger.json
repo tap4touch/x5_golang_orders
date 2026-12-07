@@ -29,7 +29,7 @@
                         }
                     },
                     "500": {
-                        "description": "Internal server error",
+                        "description": "Database or internal error",
                         "schema": {
                             "$ref": "#/definitions/handler.errorResponse"
                         }
@@ -73,7 +73,7 @@
                         }
                     },
                     "500": {
-                        "description": "Internal server error",
+                        "description": "Database or internal error",
                         "schema": {
                             "$ref": "#/definitions/handler.errorResponse"
                         }
@@ -121,7 +121,7 @@
                         }
                     },
                     "500": {
-                        "description": "Internal server error",
+                        "description": "Database or internal error",
                         "schema": {
                             "$ref": "#/definitions/handler.errorResponse"
                         }
@@ -173,7 +173,7 @@
                         }
                     },
                     "500": {
-                        "description": "Internal server error",
+                        "description": "Database or internal error",
                         "schema": {
                             "$ref": "#/definitions/handler.errorResponse"
                         }
@@ -240,7 +240,7 @@
                         }
                     },
                     "500": {
-                        "description": "Internal server error",
+                        "description": "Database or internal error",
                         "schema": {
                             "$ref": "#/definitions/handler.errorResponse"
                         }
@@ -259,12 +259,6 @@
                         "description": "Service is available",
                         "schema": {
                             "$ref": "#/definitions/handler.healthResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "schema": {
-                            "$ref": "#/definitions/handler.errorResponse"
                         }
                     }
                 }

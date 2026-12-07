@@ -143,6 +143,18 @@ func TestOrderAPIConcurrentRequests(t *testing.T) {
 	require.Equal(t, order.StatusProcessing, history[1].Status)
 }
 
+func TestRoutingErrors(t *testing.T) {
+	router := newRouter()
+	response := request(router, http.MethodGet, "/api/v1/missing", "")
+	require.Equal(t, http.StatusNotFound, response.Code)
+	require.JSONEq(t, `{"code":"NOT_FOUND","error":"route not found"}`, response.Body.String())
+
+	response = request(router, http.MethodPut, ordersPath, "")
+	require.Equal(t, http.StatusMethodNotAllowed, response.Code)
+	require.ElementsMatch(t, []string{http.MethodGet, http.MethodPost}, response.Header().Values("Allow"))
+	require.JSONEq(t, `{"code":"METHOD_NOT_ALLOWED","error":"method not allowed"}`, response.Body.String())
+}
+
 func TestSwaggerConcurrentRequests(t *testing.T) {
 	for _, response := range concurrentRequests(newRouter(), http.MethodGet, "/swagger/doc.json", "") {
 		require.Equal(t, http.StatusOK, response.Code)

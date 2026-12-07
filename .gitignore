@@ -1,5 +1,6 @@
 # Binaries
 /bin/
+/api
 /order-service
 *.exe
 *.test
